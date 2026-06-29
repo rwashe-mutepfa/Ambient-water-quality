@@ -1,0 +1,13 @@
+{
+  "name": "water-quality-monitor",
+  "version": "1.0.0",
+  "description": "NRT Ambient Water Quality Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/earthengine": "*",
+    "express": "^4.19.2"
+  }
+}

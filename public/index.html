@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>National Ambient Water Quality Observatory</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @media print {
+      body { background: white; color: black; }
+      .no-print { display: none !important; }
+      .print-layout { display: block !important; grid-template-columns: 1fr !important; }
+      .map-container { height: 550px !important; border: 2px solid #000 !important; }
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+
+  <header class="bg-slate-950 p-4 border-b border-slate-800 shadow-xl no-print">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+      <div>
+        <h1 class="text-lg font-bold tracking-wider text-cyan-400">💧 NATIONAL AMBIENT WATER QUALITY OBSERVATORY</h1>
+        <p class="text-xs text-slate-400">Hierarchical Basin Analytics Engine & Multi-Sensor High-Temporal Ingestion Pipeline</p>
+      </div>
+      <button onclick="triggerPrintFriendlySequence()" class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 font-bold text-xs uppercase tracking-wider py-2.5 px-5 rounded-lg shadow-lg cursor-pointer transition-all">
+        🖨️ Export Cartographic Map Report
+      </button>
+    </div>
+  </header>
+
+  <section class="bg-slate-950/40 border-b border-slate-800/80 p-4 no-print shadow-md">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 text-xs items-end">
+      
+      <div>
+        <label class="block text-slate-400 font-medium mb-1">Catchment Basin</label>
+        <select id="filt-catchment" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 focus:border-cyan-500 text-slate-200 outline-none">
+          <option value="">All Zimbabwe Basins</option>
+          <option value="Manyame">Manyame Catchment</option>
+          <option value="Mazowe">Mazowe Catchment</option>
+          <option value="Sanyati">Sanyati Catchment</option>
+          <option value="Gwayi">Gwayi Catchment</option>
+          <option value="Zambezi">Zambezi Catchment</option>
+          <option value="Save">Save Catchment</option>
+          <option value="Runde">Runde Catchment</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-slate-400 font-medium mb-1">Subcatchment Zone</label>
+        <select id="filt-subcatchment" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 focus:border-cyan-500 text-slate-200 outline-none">
+          <option value="">All Subcatchments</option>
+          <option value="Upper Manyame">Upper Manyame</option>
+          <option value="Lower Manyame">Lower Manyame</option>
+          <option value="Angwa">Angwa</option>
+          <option value="Mupfure">Mupfure</option>
+          <option value="Nyagui">Nyagui</option>
+          <option value="Odzi">Odzi</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-slate-400 font-medium mb-1">Council / Supply Dam</label>
+        <select id="filt-dam" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 focus:border-cyan-500 text-slate-200 outline-none">
+          <option value="">All Water Bodies</option>
+          <option value="Lake Chivero">Lake Chivero (Harare)</option>
+          <option value="Manyame Dam">Manyame Dam (Harare/Norton)</option>
+          <option value="Mutirikwi Dam">Mutirikwi Dam (Masvingo Council)</option>
+          <option value="Tokwe Mukorsi">Tokwe Mukorsi Reservoir</option>
+          <option value="Osborne Dam">Osborne Dam (Mutare)</option>
+          <option value="Mazvikadei Dam">Mazvikadei Dam</option>
+          <option value="Kariba Dam (Zambezi)">Kariba Dam Reservoir</option>
+          <option value="Ncema Dam">Ncema Dam (Bulawayo Council)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-slate-400 font-medium mb-1 text-cyan-400">Active Map Layer</label>
+        <select id="filt-render" class="w-full bg-slate-900 border border-cyan-700/50 rounded p-1.5 focus:border-cyan-400 text-cyan-300 font-medium outline-none">
+          <option value="Chlorophyll_a_NDCI">1. Chlorophyll-a (NDCI)</option>
+          <option value="Turbidity_Index">2. Turbidity / TSS Index</option>
+          <option value="NDWI">3. Surface Water Area (NDWI)</option>
+          <option value="TP_Proxy">4. Total Phosphorus (TP)</option>
+          <option value="COD_Proxy">5. Chemical Oxygen Demand (COD)</option>
+          <option value="DO_Proxy">6. Dissolved Oxygen (DO)</option>
+          <option value="BOD_Proxy">7. Biochemical Oxygen Demand (BOD)</option>
+          <option value="pH_Proxy">8. Estimated pH Profile</option>
+          <option value="EC_TDS_Proxy">9. EC / Total Dissolved Solids</option>
+          <option value="Hardness_CaCO3_Proxy">10. Hardness as CaCO3</option>
+          <option value="Permanganate_Value_Proxy">11. Permanganate Value Proxy</option>
+          <option value="Chlorophyll_b_Proxy">12. Chlorophyll-b Proxy</option>
+          <option value="Cyanobacteria_Count_Proxy">13. Cyanobacterial Count</option>
+          <option value="Microplastics_Proxy">14. Microplastics Matrix Tracer</option>
+          <option value="Gross_Alpha_Proxy">15. Gross Alpha Radioactivity</option>
+          <option value="Gross_Beta_Proxy">16. Gross Beta Radioactivity</option>
+          <option value="Water_Temp">17. Water Temperature (°C)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-slate-400 font-medium mb-1">Start Date</label>
+        <input type="date" id="filt-start" value="2025-01-01" class="w-full bg-slate-900 border border-slate-700 rounded p-1 text-slate-200 outline-none" />
+      </div>
+      <div>
+        <label class="block text-slate-400 font-medium mb-1">End Date</label>
+        <input type="date" id="filt-end" class="w-full bg-slate-900 border border-slate-700 rounded p-1 text-slate-200 outline-none" />
+      </div>
+
+      <div>
+        <label class="block text-slate-400 font-medium mb-1">Seasonal Window</label>
+        <select id="filt-season" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 focus:border-cyan-500 text-slate-200 outline-none">
+          <option value="">All-Year Range</option>
+          <option value="wet">Wet Season (Nov - Apr)</option>
+          <option value="dry">Dry Season (May - Oct)</option>
+        </select>
+      </div>
+
+      <div>
+        <button onclick="evaluateSystemStateFilters()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-3 rounded shadow transition-all tracking-wider uppercase text-[11px] cursor-pointer">
+          Apply Filters
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 xl:grid-cols-3 gap-6 w-full flex-grow print-layout">
+    
+    <div class="xl:col-span-2 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col h-[550px] shadow-2xl relative map-container">
+      
+      <div class="absolute top-4 left-4 z-50 bg-white p-3 text-black border border-black shadow-lg hidden flex-col font-serif max-w-sm rounded" id="carto-header-block">
+        <h1 class="text-sm font-bold tracking-tight uppercase" id="print-title-heading">AMBIENT WATER METRIC CHART</h1>
+        <p class="text-[10px]" id="print-subtitle-meta">Processing Profile Context Summary</p>
+      </div>
+
+      <div class="absolute top-4 right-4 z-50 bg-white/90 p-1.5 border border-black text-black font-bold text-center hidden flex-col items-center justify-center rounded" id="carto-north-arrow">
+        <span class="text-xs leading-none">▲</span><span class="text-[9px] font-mono leading-none mt-0.5">N</span>
+      </div>
+
+      <div class="absolute bottom-6 right-4 z-50 bg-white/90 px-2 py-1 border border-black text-black font-mono text-[9px] hidden flex-col items-center rounded" id="carto-scale-ticks">
+        <div class="flex border-b border-black w-20 justify-between text-[7px] font-bold"><span>|</span><span>|</span><span>|</span></div>
+        <span class="mt-0.5 font-bold">0 - 15 KM SCALE</span>
+      </div>
+
+      <div id="mainMapCanvas" class="w-full flex-grow rounded-lg bg-slate-900 cursor-crosshair"></div>
+    </div>
+
+    <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-between h-[550px] shadow-2xl" id="report-form-panel">
+      <div class="flex flex-col h-full overflow-hidden">
+        
+        <div class="flex border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider mb-3 no-print">
+          <button id="tab-ledger-btn" onclick="toggleSidebarViewMode('ledger')" class="border-b-2 border-cyan-400 text-cyan-400 pb-2 px-2 flex-1 text-center">Basin Ledger</button>
+          <button id="tab-inspect-btn" onclick="toggleSidebarViewMode('inspect')" class="border-b-2 border-transparent text-slate-400 pb-2 px-2 flex-1 text-center">🎯 Point Inspector</button>
+        </div>
+
+        <div id="view-ledger-container" class="flex-grow overflow-y-auto pr-1 space-y-2 custom-scroll">
+          <p class="text-xs text-slate-400 pt-10 text-center">Initializing data stream metrics framework packages...</p>
+        </div>
+
+        <div id="view-inspect-container" class="flex-grow overflow-y-auto pr-1 hidden custom-scroll space-y-3">
+          <div class="p-4 bg-slate-900/60 rounded border border-dashed border-slate-700 text-center text-xs text-slate-400">
+            Click inside any water body canvas on the map to run a point pixel extraction.
+          </div>
+        </div>
+
+      </div>
+
+      <div id="print-legend-block" class="mt-3 p-2 bg-white text-black border border-black rounded text-[10px] hidden flex-col font-serif">
+        <span class="font-bold border-b border-black pb-0.5 mb-1">RASTER VALUE INTERPRETATION LEGEND</span>
+        <div class="flex items-center gap-2 mb-1">
+          <span id="leg-min-label">--</span>
+          <div id="leg-gradient-bar" class="w-28 h-2.5 border border-gray-400 shadow-sm"></div>
+          <span id="leg-max-label">--</span>
+        </div>
+        <span class="text-[8px] italic text-gray-600 block mt-1">Powered by ZINGSA Geospatial Infrastructure Core Pipeline</span>
+      </div>
+    </div>
+
+    <div class="xl:col-span-3 bg-slate-950 p-4 rounded-xl border border-slate-800 shadow-2xl no-print">
+      <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-800 pb-3 mb-3">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300" id="graph-title-region">📊 Filtered Multi-Proxy Trend Timeline</h2>
+          <p class="text-[10px] text-slate-500">Plotting results for all available sat-overpass days in the requested temporal period</p>
+        </div>
+        
+        <div class="flex gap-2 text-[10px]">
+          <button onclick="setGlobalIndicesVisibilityState(true)" class="bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-2.5 py-1 rounded font-bold uppercase tracking-wider cursor-pointer transition-all">
+            ✓ Select All Indices
+          </button>
+          <button onclick="setGlobalIndicesVisibilityState(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider cursor-pointer transition-all">
+            ✕ Deselect All
+          </button>
+        </div>
+      </div>
+      
+      <div class="h-72 w-full"><canvas id="fullIndexTrendLineCanvas"></canvas></div>
+    </div>
+
+  </main>
+
+  <script>
+    document.getElementById('filt-end').value = new Date().toISOString().split('T')[0];
+
+    const map = L.map('mainMapCanvas').setView([-19.015, 29.154], 7);
+    let rasterTileOverlayLayer = null;
+    let baselineTrendChartInstance = null;
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // DYNAMIC FILTER ENGINE
+    async function evaluateSystemStateFilters() {
+      try {
+        const queryPackage = {
+          catchment: document.getElementById('filt-catchment').value,
+          subcatchment: document.getElementById('filt-subcatchment').value,
+          dam: document.getElementById('filt-dam').value,
+          activeRender: document.getElementById('filt-render').value,
+          startDate: document.getElementById('filt-start').value,
+          endDate: document.getElementById('filt-end').value,
+          season: document.getElementById('filt-season').value
+        };
+
+        const requestParams = new URLSearchParams(queryPackage).toString();
+        const apiResponse = await fetch(`/api/water-data?${requestParams}`);
+        const payloadData = await apiResponse.json();
+
+        if (payloadData.error) throw new Error(payloadData.error);
+
+        // Map rendering update
+        if (rasterTileOverlayLayer) map.removeLayer(rasterTileOverlayLayer);
+        rasterTileOverlayLayer = L.tileLayer(payloadData.tileUrl).addTo(map);
+
+        if (payloadData.panTarget) {
+          map.setView(payloadData.panTarget, payloadData.panZoom, { animate: true, duration: 1.2 });
+        }
+
+        document.getElementById('graph-title-region').innerText = `📊 Daily Sat-Overpass Trend Profile: ${payloadData.metadata.scopeArea}`;
+
+        // Render parameters card ledger block
+        const ledgerView = document.getElementById('view-ledger-container');
+        ledgerView.innerHTML = '';
+        payloadData.parameterTable.forEach(row => {
+          let badgeStyle = "bg-slate-800 text-slate-300";
+          if (row.status.includes("Warning") || row.status.includes("Risk") || row.status.includes("Elevated")) {
+            badgeStyle = "bg-rose-500/20 text-rose-400 border border-rose-500/20 font-semibold";
+          } else if (row.status.includes("Normal") || row.status.includes("Baseline")) {
+            badgeStyle = "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20";
+          }
+          ledgerView.insertAdjacentHTML('beforeend', `
+            <div class="flex justify-between items-center p-2 bg-slate-900 border border-slate-800 rounded text-[11px]">
+              <div><span class="font-medium text-slate-200 block">${row.key}</span><span class="text-[9px] text-slate-500 font-mono">${payloadData.metadata.runtimeRange}</span></div>
+              <div class="flex items-center gap-2"><span class="font-mono font-bold text-cyan-400">${row.val}</span><span class="text-[9px] px-1.5 py-0.5 rounded ${badgeStyle}">${row.status}</span></div>
+            </div>
+          `);
+        });
+
+        // Set up Cartographic Metadata Variables for Printing
+        document.getElementById('print-title-heading').innerText = queryPackage.activeRender.replace(/_/g, ' ') + " ANALYSIS";
+        document.getElementById('print-subtitle-meta').innerText = `Extent: ${payloadData.metadata.scopeArea} | Cycle: ${payloadData.metadata.runtimeRange}`;
+        document.getElementById('leg-min-label').innerText = "Min (" + payloadData.activeLayerMinMax[0] + ")";
+        document.getElementById('leg-max-label').innerText = "Max (" + payloadData.activeLayerMinMax[1] + ")";
+        document.getElementById('leg-gradient-bar').style.background = `linear-gradient(to right, ${payloadData.activeLayerPalette.map(c => '#' + c).join(', ')})`;
+
+        // Build dynamically scaled multi-axis Chart.js timeline
+        if (baselineTrendChartInstance) baselineTrendChartInstance.destroy();
+        const canvasCtx = document.getElementById('fullIndexTrendLineCanvas').getContext('2d');
+        
+        baselineTrendChartInstance = new Chart(canvasCtx, {
+          type: 'line',
+          data: {
+            labels: payloadData.chartData.timesteps, // Individual Satellite overpass dates mapping array
+            datasets: payloadData.chartData.datasets.map(ds => ({
+              ...ds,
+              borderWidth: 2,
+              pointRadius: 2.5,
+              pointHoverRadius: 5,
+              tension: 0.15
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 } } },
+              x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 45, minRotation: 45 } }
+            },
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: '#cbd5e1',
+                  font: { size: 9 },
+                  boxWidth: 12,
+                  padding: 8
+                }
+              },
+              tooltip: {
+                mode: 'index',
+                intersect: false
+              }
+            }
+          }
+        });
+
+      } catch (err) {
+        console.error("Critical State Failure Event Trace:", err);
+      }
+    }
+
+    // TOGGLE BATCH SYSTEM CONTROLLER LINKAGES
+    function setGlobalIndicesVisibilityState(isVisible) {
+      if (!baselineTrendChartInstance) return;
+      
+      baselineTrendChartInstance.data.datasets.forEach((_, index) => {
+        baselineTrendChartInstance.setDatasetVisibility(index, isVisible);
+      });
+      
+      baselineTrendChartInstance.update();
+    }
+
+    // POINT PIXEL INSPECTOR LISTENER ENGINE
+    map.on('click', async function(e) {
+      const inspectPanel = document.getElementById('view-inspect-container');
+      toggleSidebarViewMode('inspect');
+      
+      inspectPanel.innerHTML = `
+        <div class="flex flex-col items-center justify-center p-8 text-center text-xs text-slate-400">
+          <div class="w-5 h-5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+          Sending pixel extraction request to GEE cloud nodes...
+        </div>
+      `;
+
+      try {
+        const payloadArgs = {
+          lat: e.latlng.lat,
+          lon: e.latlng.lng,
+          catchment: document.getElementById('filt-catchment').value,
+          subcatchment: document.getElementById('filt-subcatchment').value,
+          dam: document.getElementById('filt-dam').value,
+          startDate: document.getElementById('filt-start').value,
+          endDate: document.getElementById('filt-end').value,
+          season: document.getElementById('filt-season').value
+        };
+
+        const argsString = new URLSearchParams(payloadArgs).toString();
+        const rawRes = await fetch(`/api/inspect-point?${argsString}`);
+        const parsedResult = await rawRes.json();
+
+        if (!parsedResult.pixelValues) {
+          inspectPanel.innerHTML = `
+            <div class="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded text-xs text-center">
+              ❌ No surface water data detected. Click directly inside a permanent reservoir canvas body.
+            </div>
+          `;
+          return;
+        }
+
+        let dynamicMetricBlocksHTML = '';
+        Object.keys(parsedResult.pixelValues).forEach(metricKey => {
+          let val = parsedResult.pixelValues[metricKey];
+          let printVal = typeof val === 'number' ? val.toFixed(4) : "N/A";
+          if(metricKey === 'Water_Temp' && typeof val === 'number') printVal = val.toFixed(2) + " °C";
+
+          dynamicMetricBlocksHTML += `
+            <div class="flex justify-between items-center py-1 border-b border-slate-800 text-[11px] font-mono">
+              <span class="text-slate-400">${metricKey.replace(/_/g, ' ')}</span>
+              <span class="text-cyan-400 font-bold">${printVal}</span>
+            </div>
+          `;
+        });
+
+        inspectPanel.innerHTML = `
+          <div class="space-y-3 bg-slate-900/40 p-3 rounded border border-slate-800">
+            <h3 class="text-xs font-bold text-slate-200 tracking-wide uppercase border-b border-slate-800 pb-1">🎯 Pixel Diagnostic Report</h3>
+            <div class="text-[10px] space-y-1 text-slate-300">
+              <p><strong class="text-slate-500 font-medium">Lat/Lon:</strong> ${parsedResult.coordinates.lat}, ${parsedResult.coordinates.lon}</p>
+              <p><strong class="text-slate-500 font-medium">Catchment:</strong> ${parsedResult.contextHierarchy.catchment}</p>
+              <p><strong class="text-slate-500 font-medium">Subcatchment:</strong> ${parsedResult.contextHierarchy.subcatchment}</p>
+              <p><strong class="text-slate-500 font-medium">Water Body:</strong> ${parsedResult.contextHierarchy.waterBody}</p>
+            </div>
+            <div class="border-t border-slate-800 pt-2 mt-2">
+              <span class="text-[10px] font-bold text-cyan-400 block mb-1.5 uppercase">Full-Spectrum Proxies Matrix Extraction</span>
+              <div class="space-y-1 max-h-52 overflow-y-auto pr-1 custom-scroll">${dynamicMetricBlocksHTML}</div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        console.error("Inspector routing exception caught:", err);
+      }
+    });
+
+    function toggleSidebarViewMode(targetMode) {
+      const ledgBtn = document.getElementById('tab-ledger-btn');
+      const inspBtn = document.getElementById('tab-inspect-btn');
+      const ledgCont = document.getElementById('view-ledger-container');
+      const inspCont = document.getElementById('view-inspect-container');
+
+      if (targetMode === 'ledger') {
+        ledgBtn.className = "border-b-2 border-cyan-400 text-cyan-400 pb-2 px-2 flex-1 text-center";
+        inspBtn.className = "border-b-2 border-transparent text-slate-400 pb-2 px-2 flex-1 text-center";
+        ledgCont.classList.remove('hidden');
+        inspCont.classList.add('hidden');
+      } else {
+        inspBtn.className = "border-b-2 border-cyan-400 text-cyan-400 pb-2 px-2 flex-1 text-center";
+        ledgBtn.className = "border-b-2 border-transparent text-slate-400 pb-2 px-2 flex-1 text-center";
+        inspCont.classList.remove('hidden');
+        ledgCont.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', evaluateSystemStateFilters);
+
+    function triggerPrintFriendlySequence() {
+      document.getElementById('carto-header-block').style.display = 'flex';
+      document.getElementById('carto-north-arrow').style.display = 'flex';
+      document.getElementById('carto-scale-ticks').style.display = 'flex';
+      document.getElementById('print-legend-block').style.display = 'flex';
+      
+      setTimeout(() => {
+        window.print();
+        document.getElementById('carto-header-block').style.display = 'none';
+        document.getElementById('carto-north-arrow').style.display = 'none';
+        document.getElementById('carto-scale-ticks').style.display = 'none';
+        document.getElementById('print-legend-block').style.display = 'none';
+      }, 500);
+    }
+  </script>
+</body>
+</html>
