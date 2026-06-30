@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>National Ambient Water Quality Observatory</title>
+  <title>National Ambient Water Quality Monitoring</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -24,12 +24,20 @@
   <header class="bg-slate-950 p-4 border-b border-slate-800 shadow-xl no-print">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
       <div>
-        <h1 class="text-lg font-bold tracking-wider text-cyan-400">💧 NATIONAL AMBIENT WATER QUALITY OBSERVATORY</h1>
+        <h1 class="text-lg font-bold tracking-wider text-cyan-400">💧 NATIONAL AMBIENT WATER QUALITY MONITORING</h1>
         <p class="text-xs text-slate-400">Hierarchical Basin Analytics Engine & Multi-Sensor High-Temporal Ingestion Pipeline</p>
       </div>
-      <button onclick="triggerPrintFriendlySequence()" class="bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 font-bold text-xs uppercase tracking-wider py-2.5 px-5 rounded-lg shadow-lg cursor-pointer transition-all">
-        🖨️ Export Cartographic Map Report
-      </button>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportGraphCSV()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-400 font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-lg shadow transition-all cursor-pointer">
+          📈 Export Graph
+        </button>
+        <button onclick="exportGeoTiff()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-lg shadow transition-all cursor-pointer">
+          🗺️ Export TIF
+        </button>
+        <button onclick="exportReportDocument()" class="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs uppercase tracking-wider py-2 px-4 rounded-lg shadow transition-all cursor-pointer">
+          📋 Export Report
+        </button>
+      </div>
     </div>
   </header>
 
@@ -213,19 +221,23 @@
       attribution: '© OpenStreetMap contributors'
     }).addTo(map);
 
+    // HELPER CONTAINER TO GATHER ACTIVE RUNTIME FILTER ATTRIBUTES
+    function captureActiveFiltersPackage() {
+      return {
+        catchment: document.getElementById('filt-catchment').value,
+        subcatchment: document.getElementById('filt-subcatchment').value,
+        dam: document.getElementById('filt-dam').value,
+        activeRender: document.getElementById('filt-render').value,
+        startDate: document.getElementById('filt-start').value,
+        endDate: document.getElementById('filt-end').value,
+        season: document.getElementById('filt-season').value
+      };
+    }
+
     // DYNAMIC FILTER ENGINE
     async function evaluateSystemStateFilters() {
       try {
-        const queryPackage = {
-          catchment: document.getElementById('filt-catchment').value,
-          subcatchment: document.getElementById('filt-subcatchment').value,
-          dam: document.getElementById('filt-dam').value,
-          activeRender: document.getElementById('filt-render').value,
-          startDate: document.getElementById('filt-start').value,
-          endDate: document.getElementById('filt-end').value,
-          season: document.getElementById('filt-season').value
-        };
-
+        const queryPackage = captureActiveFiltersPackage();
         const requestParams = new URLSearchParams(queryPackage).toString();
         const apiResponse = await fetch(`/api/water-data?${requestParams}`);
         const payloadData = await apiResponse.json();
@@ -274,7 +286,7 @@
         baselineTrendChartInstance = new Chart(canvasCtx, {
           type: 'line',
           data: {
-            labels: payloadData.chartData.timesteps, // Individual Satellite overpass dates mapping array
+            labels: payloadData.chartData.timesteps,
             datasets: payloadData.chartData.datasets.map(ds => ({
               ...ds,
               borderWidth: 2,
@@ -293,17 +305,9 @@
             plugins: {
               legend: {
                 position: 'right',
-                labels: {
-                  color: '#cbd5e1',
-                  font: { size: 9 },
-                  boxWidth: 12,
-                  padding: 8
-                }
+                labels: { color: '#cbd5e1', font: { size: 9 }, boxWidth: 12, padding: 8 }
               },
-              tooltip: {
-                mode: 'index',
-                intersect: false
-              }
+              tooltip: { mode: 'index', intersect: false }
             }
           }
         });
@@ -313,7 +317,132 @@
       }
     }
 
-    // TOGGLE BATCH SYSTEM CONTROLLER LINKAGES
+    // EXPORT HANDLER 1: PIPES TIME SERIES DATA INTO AN AUTOMATED CSV FILE ATTACHMENT DOWNLOAD
+    function exportGraphCSV() {
+      const args = new URLSearchParams(captureActiveFiltersPackage()).toString();
+      window.location.href = `/api/export-graph?${args}`;
+    }
+
+    // EXPORT HANDLER 2: RETRIEVES THE NATIVE CLOUD GEOTIFF DOWNLOAD STEP LINK LINKED TO EARTH ENGINE RASTER BUFFER
+    async function exportGeoTiff() {
+      const args = new URLSearchParams(captureActiveFiltersPackage()).toString();
+      try {
+        const response = await fetch(`/api/export-tif?${args}`);
+        const result = await response.json();
+        if (result.downloadUrl) {
+          window.open(result.downloadUrl, '_blank');
+        } else {
+          alert("GEE Download Stream Error: " + (result.error || "No URL returned"));
+        }
+      } catch (err) {
+        console.error("GeoTIFF processing pipeline exception:", err);
+      }
+    }
+
+    // EXPORT HANDLER 3: COMPILES SPECIFIED DYNAMIC REPORT IN A SEPARATE STYLIZED DOCUMENT VIEW
+    async function exportReportDocument() {
+      const args = new URLSearchParams(captureActiveFiltersPackage()).toString();
+      try {
+        const response = await fetch(`/api/export-report?${args}`);
+        const data = await response.json();
+
+        if (data.error) throw new Error(data.error);
+
+        // Capture real-time complete parameters graph object canvas snapshot directly from frontend context window
+        let base64GraphImage = '';
+        if (baselineTrendChartInstance) {
+          base64GraphImage = baselineTrendChartInstance.toBase64Image();
+        }
+
+        // Build a separate structural window printable layout configuration matching exact user specification bounds
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+          <html>
+          <head>
+            <title>Water Quality Executive Report - ${data.areaOfInterestName}</title>
+            <style>
+              body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #334155; line-height: 1.5; }
+              .header { border-bottom: 3px solid #0284c7; padding-bottom: 12px; margin-bottom: 24px; }
+              .title { font-size: 22px; font-weight: bold; color: #0f172a; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; }
+              .subtitle { font-size: 12px; color: #64748b; margin-top: 4px; }
+              .meta-section { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+              .meta-item { font-size: 13px; }
+              .meta-label { font-weight: bold; color: #475569; display: block; text-transform: uppercase; font-size: 11px; tracking: 0.5px; }
+              .section-title { font-size: 15px; font-weight: bold; color: #0369a1; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-top: 32px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+              .graph-box { text-align: center; background: #fff; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; }
+              .graph-img { max-width: 100%; height: auto; max-height: 380px; }
+              table { w-full; width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
+              th { background: #0f172a; color: #ffffff; text-align: left; padding: 8px 12px; font-weight: 600; text-transform: uppercase; font-size: 11px; }
+              td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #334155; }
+              tr:nth-child(even) td { background: #f8fafc; }
+              .badge { display: inline-block; padding: 2px 6px; font-size: 10px; font-weight: bold; border-radius: 4px; text-transform: uppercase; }
+              .badge-normal { background: #dcfce7; color: #15803d; }
+              .badge-warning { background: #fee2e2; color: #b91c1c; }
+              @media print {
+                body { padding: 20px; }
+                button { display: none !important; }
+              }
+            </style>
+          </head>
+          <body>
+            <div style="text-align: right; margin-bottom: 20px;">
+              <button onclick="window.print()" style="background: #0284c7; color: white; border: none; padding: 8px 16px; font-size: 12px; font-weight: bold; border-radius: 4px; cursor: pointer;">🖨️ Print / Save as PDF</button>
+            </div>
+            
+            <div class="header">
+              <h1 class="title">Ambient Water Quality Analytical Report</h1>
+              <div class="subtitle">Generated via Unified Spaceborne Multi-Sensor High-Temporal Ingestion Pipeline</div>
+            </div>
+
+            <div class="meta-section">
+              <div class="meta-item">
+                <span class="meta-label">Area of Interest Name</span>
+                <span style="font-size: 15px; font-weight: 600; color: #0f172a;">${data.areaOfInterestName}</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Period Monitored</span>
+                <span style="font-size: 15px; font-weight: 600; color: #0f172a;">${data.periodMonitored}</span>
+              </div>
+            </div>
+
+            <div class="section-title">Trend Profile Graph (All Parameters)</div>
+            <div class="graph-box">
+              ${base64GraphImage ? `<img src="${base64GraphImage}" class="graph-img" />` : `<p style="color: #94a3b8; font-size: 12px;">Timeline trend chart visual cache rendering unavailable.</p>`}
+            </div>
+
+            <div class="section-title">Basin Ledger Overview</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Monitored Water Quality Parameter Proxy</th>
+                  <th>Computed Context Value</th>
+                  <th>Regulatory Matrix Evaluation Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.basinLedgerOverview.map(row => {
+                  const isNormal = !row.status.includes("Warning") && !row.status.includes("Risk") && !row.status.includes("Elevated");
+                  return `
+                    <tr>
+                      <td style="font-weight: 500;">${row.key}</td>
+                      <td style="font-family: monospace; font-weight: bold; color: #0284c7;">${row.val}</td>
+                      <td>
+                        <span class="badge ${isNormal ? 'badge-normal' : 'badge-warning'}">${row.status}</span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </body>
+          </html>
+        `);
+        printWindow.document.close();
+      } catch (err) {
+        console.error("Report Compiler encountered an exception:", err);
+      }
+    }
+
     function setGlobalIndicesVisibilityState(isVisible) {
       if (!baselineTrendChartInstance) return;
       
