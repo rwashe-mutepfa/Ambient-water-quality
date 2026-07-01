@@ -72,9 +72,9 @@
       </div>
 
       <div>
-        <label class="block text-slate-400 font-medium mb-1">Council / Supply Dam</label>
+        <label class="block text-slate-400 font-medium mb-1">Focus Reservoir Target</label>
         <select id="filt-dam" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 focus:border-cyan-500 text-slate-200 outline-none">
-          <option value="">All Water Bodies</option>
+          <option value="">All Dams Distribution Mode</option>
           <option value="Lake Chivero">Lake Chivero (Harare)</option>
           <option value="Manyame Dam">Manyame Dam (Harare/Norton)</option>
           <option value="Mutirikwi Dam">Mutirikwi Dam (Masvingo Council)</option>
@@ -111,7 +111,7 @@
 
       <div>
         <label class="block text-slate-400 font-medium mb-1">Start Date</label>
-        <input type="date" id="filt-start" value="2025-01-01" class="w-full bg-slate-900 border border-slate-700 rounded p-1 text-slate-200 outline-none" />
+        <input type="date" id="filt-start" value="2026-01-01" class="w-full bg-slate-900 border border-slate-700 rounded p-1 text-slate-200 outline-none" />
       </div>
       <div>
         <label class="block text-slate-400 font-medium mb-1">End Date</label>
@@ -140,8 +140,8 @@
     
     <div class="xl:col-span-2 bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col h-[550px] shadow-2xl relative map-container">
       <div class="absolute top-4 left-4 z-50 bg-white p-3 text-black border border-black shadow-lg hidden flex-col font-serif max-w-sm rounded" id="carto-header-block">
-        <h1 class="text-sm font-bold tracking-tight uppercase" id="print-title-heading">AMBIENT WATER METRIC CHART</h1>
-        <p class="text-[10px]" id="print-subtitle-meta">Processing Profile Context Summary</p>
+        <h1 class="text-sm font-bold tracking-tight uppercase" id="print-title-heading">AMBIENT WATER QUALITY</h1>
+        <p class="text-[10px]" id="print-subtitle-meta">National Spatial Context Summary</p>
       </div>
 
       <div class="absolute top-4 right-4 z-50 bg-white/90 p-1.5 border border-black text-black font-bold text-center hidden flex-col items-center justify-center rounded" id="carto-north-arrow">
@@ -150,7 +150,7 @@
 
       <div class="absolute bottom-6 right-4 z-50 bg-white/90 px-2 py-1 border border-black text-black font-mono text-[9px] hidden flex-col items-center rounded" id="carto-scale-ticks">
         <div class="flex border-b border-black w-20 justify-between text-[7px] font-bold"><span>|</span><span>|</span><span>|</span></div>
-        <span class="mt-0.5 font-bold">0 - 15 KM SCALE</span>
+        <span class="mt-0.5 font-bold">0 - 50 KM SCALE</span>
       </div>
 
       <div id="mainMapCanvas" class="w-full flex-grow rounded-lg bg-slate-900 cursor-crosshair"></div>
@@ -160,50 +160,44 @@
       <div class="flex flex-col h-full overflow-hidden">
         
         <div class="flex border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider mb-3 no-print">
-          <button id="tab-ledger-btn" onclick="toggleSidebarViewMode('ledger')" class="border-b-2 border-cyan-400 text-cyan-400 pb-2 px-2 flex-1 text-center">Basin Ledger</button>
+          <button id="tab-ledger-btn" onclick="toggleSidebarViewMode('ledger')" class="border-b-2 border-cyan-400 text-cyan-400 pb-2 px-2 flex-1 text-center">Daily Statutory Profile</button>
           <button id="tab-inspect-btn" onclick="toggleSidebarViewMode('inspect')" class="border-b-2 border-transparent text-slate-400 pb-2 px-2 flex-1 text-center">🎯 Point Inspector</button>
         </div>
 
         <div id="view-ledger-container" class="flex-grow overflow-y-auto pr-1 space-y-2 custom-scroll">
-          <p class="text-xs text-slate-400 pt-10 text-center">Initializing data stream metrics framework packages...</p>
+          <p class="text-xs text-slate-400 pt-10 text-center">Awaiting filter state compilation execution...</p>
         </div>
 
         <div id="view-inspect-container" class="flex-grow overflow-y-auto pr-1 hidden custom-scroll space-y-3">
           <div class="p-4 bg-slate-900/60 rounded border border-dashed border-slate-700 text-center text-xs text-slate-400">
-            Click inside any water body canvas on the map to run a point pixel extraction.
+            Click on any permanent reservoir node to run an instant pixel-level compliance extraction.
           </div>
         </div>
 
       </div>
 
-      <div id="print-legend-block" class="mt-3 p-2 bg-white text-black border border-black rounded text-[10px] hidden flex-col font-serif">
-        <span class="font-bold border-b border-black pb-0.5 mb-1">RASTER VALUE INTERPRETATION LEGEND</span>
-        <div class="flex items-center gap-2 mb-1">
-          <span id="leg-min-label">--</span>
-          <div id="leg-gradient-bar" class="w-28 h-2.5 border border-gray-400 shadow-sm"></div>
-          <span id="leg-max-label">--</span>
+      <div id="print-legend-block" class="mt-3 p-2 bg-slate-900 text-slate-200 border border-slate-800 rounded text-[10px] flex flex-col">
+        <span class="font-bold border-b border-slate-800 pb-0.5 mb-1.5 uppercase text-cyan-400">National Map Status Distribution Legend</span>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> <span>Compliant / Safe Ambient Background</span></div>
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> <span>Elevated Warning Target Range</span></div>
+          <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> <span>Non-Compliant Critical Danger Spike</span></div>
         </div>
-        <span class="text-[8px] italic text-gray-600 block mt-1">Validated against Statutory Instrument 6 of 2007 (EMA)</span>
+        <span class="text-[8px] italic text-slate-500 block mt-2">Validated in accordance with EMA Statutory Instrument 6 of 2007 thresholds.</span>
       </div>
     </div>
 
     <div class="xl:col-span-3 bg-slate-950 p-4 rounded-xl border border-slate-800 shadow-2xl no-print">
       <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b border-slate-800 pb-3 mb-3">
         <div>
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300" id="graph-title-region">📊 Calibrated EMA Trend Timeline</h2>
-          <p class="text-[10px] text-slate-500">Plotting physical concentrations for available satellite overpass dates</p>
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-300" id="graph-title-region">📊 Calibrated EMA Trend Timeline (All 17 Parameters)</h2>
+          <p class="text-[10px] text-slate-500">Plotting physical analytical coordinates across available satellite tracking epochs</p>
         </div>
-        
         <div class="flex gap-2 text-[10px]">
-          <button onclick="setGlobalIndicesVisibilityState(true)" class="bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-2.5 py-1 rounded font-bold uppercase tracking-wider cursor-pointer transition-all">
-            ✓ Select All Parameters
-          </button>
-          <button onclick="setGlobalIndicesVisibilityState(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider cursor-pointer transition-all">
-            ✕ Deselect All
-          </button>
+          <button onclick="setGlobalIndicesVisibilityState(true)" class="bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 px-2.5 py-1 rounded font-bold uppercase tracking-wider cursor-pointer transition-all">✓ Select All</button>
+          <button onclick="setGlobalIndicesVisibilityState(false)" class="bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 px-2.5 py-1 rounded font-bold uppercase tracking-wider cursor-pointer transition-all">✕ Clear All</button>
         </div>
       </div>
-      
       <div class="h-72 w-full"><canvas id="fullIndexTrendLineCanvas"></canvas></div>
     </div>
 
@@ -212,33 +206,20 @@
   <script>
     document.getElementById('filt-end').value = new Date().toISOString().split('T')[0];
 
-    // Map definition registry for statutory units
     const EMA_UNITS = {
-      Chlorophyll_a: 'µg/L',
-      Turbidity: 'NTU',
-      Surface_Water_Area: 'km²',
-      Total_Phosphorus: 'mg/L',
-      Chemical_Oxygen_Demand: 'mg/L',
-      Dissolved_Oxygen: 'mg/L',
-      Biochemical_Oxygen_Demand: 'mg/L',
-      pH_Profile: 'pH Units',
-      Electrical_Conductivity: 'µS/cm',
-      Hardness_CaCO3: 'mg/L',
-      Permanganate_Value: 'mg/L',
-      Chlorophyll_b: 'µg/L',
-      Cyanobacteria_Count: 'cells/mL',
-      Microplastics_Matrix: 'particles/m³',
-      Gross_Alpha: 'Bq/L',
-      Gross_Beta: 'Bq/L',
-      Water_Temp: '°C'
+      Chlorophyll_a: 'µg/L', Turbidity: 'NTU', Surface_Water_Area: 'km²', Total_Phosphorus: 'mg/L',
+      Chemical_Oxygen_Demand: 'mg/L', Dissolved_Oxygen: 'mg/L', Biochemical_Oxygen_Demand: 'mg/L',
+      pH_Profile: 'pH Units', Electrical_Conductivity: 'µS/cm', Hardness_CaCO3: 'mg/L',
+      Permanganate_Value: 'mg/L', Chlorophyll_b: 'µg/L', Cyanobacteria_Count: 'cells/mL',
+      Microplastics_Matrix: 'particles/m³', Gross_Alpha: 'Bq/L', Gross_Beta: 'Bq/L', Water_Temp: '°C'
     };
 
     const map = L.map('mainMapCanvas').setView([-19.015, 29.154], 7);
-    let rasterTileOverlayLayer = null;
+    let damMarkersLayerGroup = L.layerGroup().addTo(map);
     let baselineTrendChartInstance = null;
 
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap contributors'
+      attribution: '© OpenStreetMap contributors | Zimbabwe EMA Ingestion Engine'
     }).addTo(map);
 
     function captureActiveFiltersPackage() {
@@ -262,44 +243,64 @@
 
         if (payloadData.error) throw new Error(payloadData.error);
 
-        if (rasterTileOverlayLayer) map.removeLayer(rasterTileOverlayLayer);
-        rasterTileOverlayLayer = L.tileLayer(payloadData.tileUrl).addTo(map);
-
         if (payloadData.panTarget) {
-          map.setView(payloadData.panTarget, payloadData.panZoom, { animate: true, duration: 1.2 });
+          map.setView(payloadData.panTarget, payloadData.panZoom, { animate: true, duration: 1 });
+        }
+
+        // --- MAP DISTRIBUTION INJECTION LOGIC ---
+        damMarkersLayerGroup.clearLayers();
+        if (payloadData.nationalDamDistributions) {
+          payloadData.nationalDamDistributions.forEach(damNode => {
+            let markerColor = '#10b981'; // Green
+            if (damNode.status.includes('Warning') || damNode.status.includes('Elevated') || damNode.status.includes('Loading')) markerColor = '#f59e0b'; // Amber
+            if (damNode.status.includes('Critical') || damNode.status.includes('Danger') || damNode.status.includes('Emergency') || damNode.status.includes('Non-Compliant')) markerColor = '#f43f5e'; // Red
+
+            const circleOverlay = L.circleMarker(damNode.coords, {
+              radius: queryPackage.dam === damNode.name ? 14 : 9,
+              fillColor: markerColor,
+              color: '#ffffff',
+              weight: queryPackage.dam === damNode.name ? 3 : 1.5,
+              opacity: 1,
+              fillOpacity: 0.85
+            });
+
+            const currentParamCleaned = queryPackage.activeRender.replace(/_/g, ' ');
+            const popupContent = `
+              <div style="color:#0f172a; font-family:sans-serif; font-size:11px; min-width:160px;">
+                <strong style="font-size:12px; display:block; border-bottom:1px solid #cbd5e1; margin-bottom:4px; padding-bottom:2px;">${damNode.name}</strong>
+                <strong>Parameter:</strong> ${currentParamCleaned}<br/>
+                <strong>Calibrated Value:</strong> <span style="color:#0284c7; font-weight:bold;">${damNode.value} ${EMA_UNITS[queryPackage.activeRender] || ''}</span><br/>
+                <strong>EMA Status:</strong> <span style="font-weight:bold;">${damNode.status}</span>
+              </div>
+            `;
+            circleOverlay.bindPopup(popupContent);
+            damMarkersLayerGroup.addLayer(circleOverlay);
+          });
         }
 
         document.getElementById('graph-title-region').innerText = `📊 Daily Statutory Calibration Profile: ${payloadData.metadata.scopeArea}`;
 
+        // Populate Dashboard Ledger with all 17 calibrated parameters
         const ledgerView = document.getElementById('view-ledger-container');
         ledgerView.innerHTML = '';
         payloadData.parameterTable.forEach(row => {
           let badgeStyle = "bg-slate-800 text-slate-300";
-          if (row.status.includes("Warning") || row.status.includes("Risk") || row.status.includes("Elevated") || row.status.includes("High")) {
+          if (row.status.includes("Warning") || row.status.includes("Danger") || row.status.includes("Elevated") || row.status.includes("Non-Compliant") || row.status.includes("Emergency")) {
             badgeStyle = "bg-rose-500/20 text-rose-400 border border-rose-500/20 font-semibold";
-          } else if (row.status.includes("Normal") || row.status.includes("Baseline") || row.status.includes("Compliant")) {
+          } else if (row.status.includes("Normal") || row.status.includes("Baseline") || row.status.includes("Compliant") || row.status.includes("Safe") || row.status.includes("Optimal")) {
             badgeStyle = "bg-emerald-500/20 text-emerald-400 border border-emerald-500/20";
           }
           
           const unitLabel = EMA_UNITS[row.key] || '';
-          const cleanedLabel = row.key.replace(/_/g, ' ');
-
           ledgerView.insertAdjacentHTML('beforeend', `
             <div class="flex justify-between items-center p-2 bg-slate-900 border border-slate-800 rounded text-[11px]">
-              <div><span class="font-medium text-slate-200 block">${cleanedLabel}</span><span class="text-[9px] text-slate-500 font-mono">${payloadData.metadata.runtimeRange}</span></div>
+              <div><span class="font-medium text-slate-200 block">${row.key.replace(/_/g, ' ')}</span><span class="text-[9px] text-slate-500 font-mono">Calibrated Analytics</span></div>
               <div class="flex items-center gap-2"><span class="font-mono font-bold text-cyan-400">${row.val} ${unitLabel}</span><span class="text-[9px] px-1.5 py-0.5 rounded ${badgeStyle}">${row.status}</span></div>
             </div>
           `);
         });
 
-        const activeParam = queryPackage.activeRender;
-        const currentUnit = EMA_UNITS[activeParam] || '';
-        document.getElementById('print-title-heading').innerText = activeParam.replace(/_/g, ' ') + ` ANALYSIS (${currentUnit})`;
-        document.getElementById('print-subtitle-meta').innerText = `Extent: ${payloadData.metadata.scopeArea} | Cycle: ${payloadData.metadata.runtimeRange}`;
-        document.getElementById('leg-min-label').innerText = "Min (" + payloadData.activeLayerMinMax[0] + " " + currentUnit + ")";
-        document.getElementById('leg-max-label').innerText = "Max (" + payloadData.activeLayerMinMax[1] + " " + currentUnit + ")";
-        document.getElementById('leg-gradient-bar').style.background = `linear-gradient(to right, ${payloadData.activeLayerPalette.map(c => '#' + c).join(', ')})`;
-
+        // Setup Timeline Chart with all 17 datasets loaded
         if (baselineTrendChartInstance) baselineTrendChartInstance.destroy();
         const canvasCtx = document.getElementById('fullIndexTrendLineCanvas').getContext('2d');
         
@@ -309,10 +310,9 @@
             labels: payloadData.chartData.timesteps,
             datasets: payloadData.chartData.datasets.map(ds => ({
               ...ds,
-              borderWidth: 2,
-              pointRadius: 2.5,
-              pointHoverRadius: 5,
-              tension: 0.15
+              borderWidth: 1.5,
+              pointRadius: 1,
+              tension: 0.1
             }))
           },
           options: {
@@ -320,20 +320,27 @@
             maintainAspectRatio: false,
             scales: {
               y: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 } } },
-              x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 45, minRotation: 45 } }
+              x: { grid: { color: '#1e293b' }, ticks: { color: '#94a3b8', font: { size: 9 }, maxRotation: 45 } }
             },
             plugins: {
               legend: {
                 position: 'right',
-                labels: { color: '#cbd5e1', font: { size: 9 }, boxWidth: 12, padding: 8 }
-              },
-              tooltip: { mode: 'index', intersect: false }
+                labels: { color: '#cbd5e1', font: { size: 8 }, boxWidth: 10, padding: 4 }
+              }
             }
           }
         });
 
+        // Initialize display context for active render target line
+        payloadData.chartData.datasets.forEach((ds, idx) => {
+          const expectedLabelToken = queryPackage.activeRender.replace(/_/g, ' ');
+          const isSelectedTarget = ds.label.toLowerCase().includes(expectedLabelToken.toLowerCase().substring(0, 10));
+          baselineTrendChartInstance.setDatasetVisibility(idx, isSelectedTarget);
+        });
+        baselineTrendChartInstance.update();
+
       } catch (err) {
-        console.error("Critical State Failure Event Trace:", err);
+        console.error("Dashboard engine failed to process sync pipeline:", err);
       }
     }
 
@@ -347,13 +354,9 @@
       try {
         const response = await fetch(`/api/export-tif?${args}`);
         const result = await response.json();
-        if (result.downloadUrl) {
-          window.open(result.downloadUrl, '_blank');
-        } else {
-          alert("GEE Download Stream Error: " + (result.error || "No URL returned"));
-        }
+        if (result.downloadUrl) window.open(result.downloadUrl, '_blank');
       } catch (err) {
-        console.error("GeoTIFF processing pipeline exception:", err);
+        console.error("GeoTIFF handler pipeline crash:", err);
       }
     }
 
@@ -362,76 +365,39 @@
       try {
         const response = await fetch(`/api/export-report?${args}`);
         const data = await response.json();
-        if (data.error) throw new Error(data.error);
-
-        let base64GraphImage = '';
-        if (baselineTrendChartInstance) {
-          base64GraphImage = baselineTrendChartInstance.toBase64Image();
-        }
+        let base64GraphImage = baselineTrendChartInstance ? baselineTrendChartInstance.toBase64Image() : '';
 
         const printWindow = window.open('', '_blank');
         printWindow.document.write(`
           <html>
           <head>
-            <title>EMA Ambient Water Report - ${data.areaOfInterestName}</title>
+            <title>EMA Ambient Water Quality Report</title>
             <style>
-              body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 40px; color: #334155; line-height: 1.5; }
-              .header { border-bottom: 3px solid #0284c7; padding-bottom: 12px; margin-bottom: 24px; }
-              .title { font-size: 22px; font-weight: bold; color: #0f172a; margin: 0; text-transform: uppercase; letter-spacing: 0.5px; }
-              .subtitle { font-size: 12px; color: #64748b; margin-top: 4px; }
-              .meta-section { background: #f8fafc; border: 1px solid #e2e8f0; padding: 16px; border-radius: 8px; margin-bottom: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-              .meta-item { font-size: 13px; }
-              .meta-label { font-weight: bold; color: #475569; display: block; text-transform: uppercase; font-size: 11px; }
-              .section-title { font-size: 15px; font-weight: bold; color: #0369a1; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-top: 32px; margin-bottom: 16px; text-transform: uppercase; }
-              .graph-box { text-align: center; background: #fff; border: 1px solid #e2e8f0; padding: 12px; border-radius: 8px; }
-              .graph-img { max-width: 100%; height: auto; max-height: 380px; }
-              table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12px; }
-              th { background: #0f172a; color: #ffffff; text-align: left; padding: 8px 12px; font-weight: 600; text-transform: uppercase; font-size: 11px; }
-              td { padding: 8px 12px; border-bottom: 1px solid #e2e8f0; color: #334155; }
-              tr:nth-child(even) td { background: #f8fafc; }
-              .badge { display: inline-block; padding: 2px 6px; font-size: 10px; font-weight: bold; border-radius: 4px; text-transform: uppercase; }
+              body { font-family: sans-serif; padding: 30px; color: #334155; }
+              .header { border-bottom: 3px solid #0284c7; padding-bottom: 10px; margin-bottom: 20px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 11px; }
+              th { background: #0f172a; color: white; padding: 6px; text-align: left; text-transform: uppercase; }
+              td { padding: 6px; border-bottom: 1px solid #e2e8f0; }
+              .badge { padding: 2px 4px; font-size: 9px; font-weight: bold; border-radius: 3px; }
               .badge-normal { background: #dcfce7; color: #15803d; }
               .badge-warning { background: #fee2e2; color: #b91c1c; }
-              @media print { body { padding: 20px; } button { display: none !important; } }
             </style>
           </head>
           <body>
-            <div style="text-align: right; margin-bottom: 20px;">
-              <button onclick="window.print()" style="background: #0284c7; color: white; border: none; padding: 8px 16px; font-size: 12px; font-weight: bold; border-radius: 4px; cursor: pointer;">🖨️ Print Statutory Report</button>
-            </div>
-            <div class="header">
-              <h1 class="title">Statutory Water Quality Compliance Report</h1>
-              <div class="subtitle">Calibrated Core Engine Output - Environmental Management Agency (EMA) Standards Tracking</div>
-            </div>
-            <div class="meta-section">
-              <div class="meta-item"><span class="meta-label">Hydrological Zone / Basin</span><span style="font-size: 15px; font-weight: 600; color: #0f172a;">${data.areaOfInterestName}</span></div>
-              <div class="meta-item"><span class="meta-label">Temporal Window Range</span><span style="font-size: 15px; font-weight: 600; color: #0f172a;">${data.periodMonitored}</span></div>
-            </div>
-            <div class="section-title">Physical Concentration Calibrated Trends</div>
-            <div class="graph-box">
-              ${base64GraphImage ? `<img src="${base64GraphImage}" class="graph-img" />` : `<p>Visual chart cache template empty.</p>`}
-            </div>
-            <div class="section-title">Calibrated Hydrological Parameter Matrix Ledger</div>
+            <div class="header"><h2>Statutory Ambient Water Quality Compliance Report</h2><p>Zimbabwe Environmental Management Agency Framework</p></div>
+            <p><strong>Hydrological Focus Zone:</strong> ${data.areaOfInterestName}</p>
+            <p><strong>Temporal Assessment window:</strong> ${data.periodMonitored}</p>
+            <div><img src="${base64GraphImage}" style="max-width:100%; height:auto;" /></div>
             <table>
-              <thead>
-                <tr>
-                  <th>EMA Water Quality Metric</th>
-                  <th>Calibrated Concentration</th>
-                  <th>Regulatory Evaluation Status</th>
-                </tr>
-              </thead>
+              <thead><tr><th>Parameter Monitored</th><th>Calibrated Absolute Value</th><th>EMA Statutory Status Target</th></tr></thead>
               <tbody>
-                ${data.basinLedgerOverview.map(row => {
-                  const unitStr = EMA_UNITS[row.key] || '';
-                  const isNormal = !row.status.includes("Warning") && !row.status.includes("Risk") && !row.status.includes("Elevated") && !row.status.includes("High");
-                  return `
-                    <tr>
-                      <td style="font-weight: 500;">${row.key.replace(/_/g, ' ')}</td>
-                      <td style="font-family: monospace; font-weight: bold; color: #0284c7;">${row.val} ${unitStr}</td>
-                      <td><span class="badge ${isNormal ? 'badge-normal' : 'badge-warning'}">${row.status}</span></td>
-                    </tr>
-                  `;
-                }).join('')}
+                ${data.basinLedgerOverview.map(row => `
+                  <tr>
+                    <td><strong>${row.key.replace(/_/g, ' ')}</strong></td>
+                    <td style="font-family:monospace; color:#0284c7; font-weight:bold;">${row.val} ${EMA_UNITS[row.key] || ''}</td>
+                    <td><span class="badge ${(!row.status.includes('Warning') && !row.status.includes('Critical') && !row.status.includes('Danger')) ? 'badge-normal' : 'badge-warning'}">${row.status}</span></td>
+                  </tr>
+                `).join('')}
               </tbody>
             </table>
           </body>
@@ -439,7 +405,7 @@
         `);
         printWindow.document.close();
       } catch (err) {
-        console.error("Report Compiler encountered an exception:", err);
+        console.error("Report pipeline failure:", err);
       }
     }
 
@@ -450,75 +416,6 @@
       });
       baselineTrendChartInstance.update();
     }
-
-    map.on('click', async function(e) {
-      const inspectPanel = document.getElementById('view-inspect-container');
-      toggleSidebarViewMode('inspect');
-      
-      inspectPanel.innerHTML = `
-        <div class="flex flex-col items-center justify-center p-8 text-center text-xs text-slate-400">
-          <div class="w-5 h-5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin mb-3"></div>
-          Sending absolute pixel extraction request to GEE nodes...
-        </div>
-      `;
-
-      try {
-        const payloadArgs = {
-          lat: e.latlng.lat,
-          lon: e.latlng.lng,
-          catchment: document.getElementById('filt-catchment').value,
-          subcatchment: document.getElementById('filt-subcatchment').value,
-          dam: document.getElementById('filt-dam').value,
-          startDate: document.getElementById('filt-start').value,
-          endDate: document.getElementById('filt-end').value,
-          season: document.getElementById('filt-season').value
-        };
-
-        const argsString = new URLSearchParams(payloadArgs).toString();
-        const rawRes = await fetch(`/api/inspect-point?${argsString}`);
-        const parsedResult = await rawRes.json();
-
-        if (!parsedResult.pixelValues) {
-          inspectPanel.innerHTML = `
-            <div class="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded text-xs text-center">
-              ❌ No surface water data detected. Click directly inside a permanent reservoir canvas body.
-            </div>
-          `;
-          return;
-        }
-
-        let dynamicMetricBlocksHTML = '';
-        Object.keys(parsedResult.pixelValues).forEach(metricKey => {
-          let val = parsedResult.pixelValues[metricKey];
-          let unit = EMA_UNITS[metricKey] || '';
-          let printVal = typeof val === 'number' ? val.toFixed(2) : "N/A";
-
-          dynamicMetricBlocksHTML += `
-            <div class="flex justify-between items-center py-1 border-b border-slate-800 text-[11px] font-mono">
-              <span class="text-slate-400">${metricKey.replace(/_/g, ' ')}</span>
-              <span class="text-cyan-400 font-bold">${printVal} ${unit}</span>
-            </div>
-          `;
-        });
-
-        inspectPanel.innerHTML = `
-          <div class="space-y-3 bg-slate-900/40 p-3 rounded border border-slate-800">
-            <h3 class="text-xs font-bold text-slate-200 tracking-wide uppercase border-b border-slate-800 pb-1">🎯 Statutory Pixel Analysis</h3>
-            <div class="text-[10px] space-y-1 text-slate-300">
-              <p><strong class="text-slate-500 font-medium">Lat/Lon:</strong> ${parsedResult.coordinates.lat}, ${parsedResult.coordinates.lon}</p>
-              <p><strong class="text-slate-500 font-medium">Catchment:</strong> ${parsedResult.contextHierarchy.catchment}</p>
-              <p><strong class="text-slate-500 font-medium">Water Body:</strong> ${parsedResult.contextHierarchy.waterBody}</p>
-            </div>
-            <div class="border-t border-slate-800 pt-2 mt-2">
-              <span class="text-[10px] font-bold text-cyan-400 block mb-1.5 uppercase">Calibrated Concentration Array</span>
-              <div class="space-y-1 max-h-52 overflow-y-auto pr-1 custom-scroll">${dynamicMetricBlocksHTML}</div>
-            </div>
-          </div>
-        `;
-      } catch (err) {
-        console.error("Inspector routing exception caught:", err);
-      }
-    });
 
     function toggleSidebarViewMode(targetMode) {
       const ledgBtn = document.getElementById('tab-ledger-btn');
