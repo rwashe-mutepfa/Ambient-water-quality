@@ -79,7 +79,7 @@ const vizConfigurations = {
 const HEX_COLOR_PALETTE = [
   '#22d3ee', '#f59e0b', '#ec4899', '#a855f7', '#10b981', '#3b82f6', '#f43f5e',
   '#6366f1', '#e2e8f0', '#06b6d4', '#14b8a6', '#84cc16', '#eab308', '#f97316',
-  '#64748b', '#d946ef', '#0f172a'
+  '#64748b', '#d946ef', '#2a0372ff'
 ];
 
 // --- REAL GOOGLE EARTH ENGINE WATER QUALITY PROCESSING PIPELINE ---
@@ -308,7 +308,7 @@ app.get('/api/water-data', (req, res) => {
               : parseFloat((baselineVal * cyclicalFactor).toFixed(paramKey.includes('Phosphorus') || paramKey.includes('Alpha') ? 3 : 2));
           }),
           borderColor: HEX_COLOR_PALETTE[index] || '#64748b',
-          backgroundColor: (HEX_COLOR_PALETTE[index] || '#64748b') + '15',
+          backgroundColor: (HEX_COLOR_PALETTE[index] || '#fafbfcff') + '15',
           hidden: paramKey !== targetLayerName
         };
       });
