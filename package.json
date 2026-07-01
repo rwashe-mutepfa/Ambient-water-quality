@@ -8,6 +8,19 @@
   },
   "dependencies": {
     "@google/earthengine": "*",
-    "express": "^4.19.2"
-  }
+    "cors": "^2.8.6",
+    "express": "^4.22.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rwashe-mutepfa/Ambient-water-quality.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/rwashe-mutepfa/Ambient-water-quality/issues"
+  },
+  "homepage": "https://github.com/rwashe-mutepfa/Ambient-water-quality#readme"
 }
