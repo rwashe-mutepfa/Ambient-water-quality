@@ -266,12 +266,12 @@
         }
 
         // --- MAP DISTRIBUTION INJECTION LOGIC ---
-        damMarkersLayerGroup.clearLayers();
-        if (payloadData.nationalDamDistributions) {
-          payloadData.nationalDamDistributions.forEach(damNode => {
-            let markerColor = '#10b981'; // Green
-            if (damNode.status.includes('Warning') || damNode.status.includes('Elevated') || damNode.status.includes('Loading')) markerColor = '#f59e0b'; // Amber
-            if (damNode.status.includes('Critical') || damNode.status.includes('Danger') || damNode.status.includes('Emergency') || damNode.status.includes('Non-Compliant')) markerColor = '#f43f5e'; // Red
+        //damMarkersLayerGroup.clearLayers();
+        //if (payloadData.nationalDamDistributions) {
+          //payloadData.nationalDamDistributions.forEach(damNode => {
+            //let markerColor = '#10b981'; // Green
+            //if (damNode.status.includes('Warning') || damNode.status.includes('Elevated') || damNode.status.includes('Loading')) markerColor = '#f59e0b'; // Amber
+            //if (damNode.status.includes('Critical') || damNode.status.includes('Danger') || damNode.status.includes('Emergency') || damNode.status.includes('Non-Compliant')) markerColor = '#f43f5e'; // Red
 
             //const circleOverlay = L.circleMarker(damNode.coords, {
               //radius: queryPackage.dam === damNode.name ? 14 : 9,
@@ -282,19 +282,19 @@
               //fillOpacity: 0.85
             //});
 
-            const currentParamCleaned = queryPackage.activeRender.replace(/_/g, ' ');
-            const popupContent = `
-              <div style="color:#0f172a; font-family:sans-serif; font-size:11px; min-width:160px;">
-                <strong style="font-size:12px; display:block; border-bottom:1px solid #cbd5e1; margin-bottom:4px; padding-bottom:2px;">${damNode.name}</strong>
-                <strong>Parameter:</strong> ${currentParamCleaned}<br/>
-                <strong>Calibrated Value:</strong> <span style="color:#0284c7; font-weight:bold;">${damNode.value} ${EMA_UNITS[queryPackage.activeRender] || ''}</span><br/>
-                <strong>EMA Status:</strong> <span style="font-weight:bold;">${damNode.status}</span>
-              </div>
-            `;
+            //const currentParamCleaned = queryPackage.activeRender.replace(/_/g, ' ');
+            //const popupContent = `
+              //<div style="color:#0f172a; font-family:sans-serif; font-size:11px; min-width:160px;">
+                //<strong style="font-size:12px; display:block; border-bottom:1px solid #cbd5e1; margin-bottom:4px; padding-bottom:2px;">${damNode.name}</strong>
+                //<strong>Parameter:</strong> ${currentParamCleaned}<br/>
+                //<strong>Calibrated Value:</strong> <span style="color:#0284c7; font-weight:bold;">${damNode.value} ${EMA_UNITS[queryPackage.activeRender] || ''}</span><br/>
+                //<strong>EMA Status:</strong> <span style="font-weight:bold;">${damNode.status}</span>
+              //</div>
+            //`;
             //circleOverlay.bindPopup(popupContent);
             //damMarkersLayerGroup.addLayer(circleOverlay);
-          });
-        }
+          //});
+        //}
 
         document.getElementById('graph-title-region').innerText = `📊 Daily Statutory Calibration Profile: ${payloadData.metadata.scopeArea}`;
 
