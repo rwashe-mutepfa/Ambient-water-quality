@@ -273,14 +273,14 @@
             if (damNode.status.includes('Warning') || damNode.status.includes('Elevated') || damNode.status.includes('Loading')) markerColor = '#f59e0b'; // Amber
             if (damNode.status.includes('Critical') || damNode.status.includes('Danger') || damNode.status.includes('Emergency') || damNode.status.includes('Non-Compliant')) markerColor = '#f43f5e'; // Red
 
-            const circleOverlay = L.circleMarker(damNode.coords, {
-              radius: queryPackage.dam === damNode.name ? 14 : 9,
-              fillColor: markerColor,
-              color: '#ffffff',
-              weight: queryPackage.dam === damNode.name ? 3 : 1.5,
-              opacity: 1,
-              fillOpacity: 0.85
-            });
+            //const circleOverlay = L.circleMarker(damNode.coords, {
+              //radius: queryPackage.dam === damNode.name ? 14 : 9,
+              //fillColor: markerColor,
+             // color: '#ffffff',
+             //weight: queryPackage.dam === damNode.name ? 3 : 1.5,
+              //opacity: 1,
+              //fillOpacity: 0.85
+            //});
 
             const currentParamCleaned = queryPackage.activeRender.replace(/_/g, ' ');
             const popupContent = `
@@ -291,8 +291,8 @@
                 <strong>EMA Status:</strong> <span style="font-weight:bold;">${damNode.status}</span>
               </div>
             `;
-            circleOverlay.bindPopup(popupContent);
-            damMarkersLayerGroup.addLayer(circleOverlay);
+            //circleOverlay.bindPopup(popupContent);
+            //damMarkersLayerGroup.addLayer(circleOverlay);
           });
         }
 
